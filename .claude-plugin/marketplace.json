@@ -14,8 +14,8 @@
       "tags": ["subagents", "orchestration", "research", "verification"],
       "homepage": "https://github.com/creepteks/goal-digger",
       "source": {
-        "source": "github",
-        "repo": "creepteks/goal-digger"
+        "source": "url",
+        "url": "https://github.com/creepteks/goal-digger.git"
       }
     }
   ]

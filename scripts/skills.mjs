@@ -25,11 +25,16 @@ function headSha(s) {
   return line.split("\t")[0];
 }
 
+// owner/repo for a GitHub-hosted source, or null for other hosts.
+const githubRepo = (s) =>
+  s.source === "github" ? s.repo : s.url?.match(/^https:\/\/github\.com\/([\w.-]+\/[\w.-]+?)(?:\.git)?\/?$/)?.[1] ?? null;
+
 async function remotePluginName(s) {
-  if (s.source !== "github") return null; // raw fetch only implemented for GitHub
+  const repo = githubRepo(s);
+  if (!repo) return null; // raw fetch only implemented for GitHub
   const ref = s.sha ?? s.ref ?? "HEAD";
   const sub = s.path ? `${s.path.replace(/^\.\//, "")}/` : "";
-  const res = await fetch(`https://raw.githubusercontent.com/${s.repo}/${ref}/${sub}.claude-plugin/plugin.json`);
+  const res = await fetch(`https://raw.githubusercontent.com/${repo}/${ref}/${sub}.claude-plugin/plugin.json`);
   if (!res.ok) return { missing: res.status };
   return { name: JSON.parse(await res.text()).name };
 }
@@ -51,8 +56,14 @@ for (const p of mp.plugins ?? []) {
     err(`${id}: source.source must be github, url or git-subdir`);
     continue;
   }
-  if (s.source === "github" && !/^[\w.-]+\/[\w.-]+$/.test(s.repo ?? "")) err(`${id}: source.repo must be owner/repo`);
-  if (s.source !== "github" && !s.url) err(`${id}: source.url required`);
+  // "github" sources are cloned over SSH by the in-session /plugin command, which fails for
+  // anyone without a GitHub SSH key (only the `claude plugin` CLI falls back to HTTPS).
+  if (s.source === "github") {
+    err(`${id}: use { "source": "url", "url": "https://github.com/${s.repo ?? "OWNER/REPO"}.git" } instead of a "github" source, so installs work without SSH keys`);
+    continue;
+  }
+  if (!s.url) err(`${id}: source.url required`);
+  else if (!/^https:\/\//.test(s.url)) err(`${id}: source.url must be an https:// URL (SSH URLs fail for users without keys)`);
   if (s.source === "git-subdir" && !s.path) err(`${id}: source.path required`);
   if (s.sha && !/^[0-9a-f]{40}$/.test(s.sha)) err(`${id}: sha must be a full 40-char lowercase commit sha`);
   if (p.version) console.warn(`warn ${id}: entry sets "version"; set it in the plugin's own plugin.json only`);

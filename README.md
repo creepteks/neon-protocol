@@ -51,13 +51,20 @@ docs/brand.md                     Palette, type, and rules that keep the theme c
      "category": "development",
      "tags": ["example"],
      "homepage": "https://github.com/OWNER/my-skill",
-     "source": { "source": "github", "repo": "OWNER/my-skill" }
+     "source": { "source": "url", "url": "https://github.com/OWNER/my-skill.git" }
    }
    ```
 
-   Other sources: `{ "source": "url", "url": "https://host/x.git" }` and
-   `{ "source": "git-subdir", "url": "...", "path": "plugins/x" }`. Optional
-   `ref` (branch/tag) and `sha` (40-char commit) pin a version.
+   Always give an `https://` clone URL. Do **not** use
+   `{ "source": "github", "repo": "OWNER/my-skill" }`: the in-session
+   `/plugin install` clones those over SSH (`git@github.com:...`) and fails with
+   `Permission denied (publickey)` for anyone without a GitHub SSH key (only the
+   terminal `claude plugin install` falls back to HTTPS). The lint rejects
+   `github` sources and non-HTTPS URLs.
+
+   For a plugin in a subfolder use
+   `{ "source": "git-subdir", "url": "https://...", "path": "plugins/x" }`.
+   Optional `ref` (branch/tag) and `sha` (40-char commit) pin a version.
 3. Keep the entry `name` equal to the plugin's own `plugin.json` name, and do
    not set `version` here; the plugin's `plugin.json` owns it.
 4. Run `node scripts/skills.mjs check --remote` and
