@@ -1,0 +1,22 @@
+{
+  "name": "neonprotocol",
+  "owner": {
+    "name": "creepteks"
+  },
+  "metadata": {
+    "description": "NEON//PROTOCOL: a catalog of Claude Code plugins and skills. Each plugin lives in its own git repository; this repo only lists them."
+  },
+  "plugins": [
+    {
+      "name": "goal-digger",
+      "description": "Three-layer subagent pipeline: readers gather material, an analyzer does the task, an independent judge verifies the definition of done.",
+      "category": "orchestration",
+      "tags": ["subagents", "orchestration", "research", "verification"],
+      "homepage": "https://github.com/creepteks/goal-digger",
+      "source": {
+        "source": "github",
+        "repo": "creepteks/goal-digger"
+      }
+    }
+  ]
+}

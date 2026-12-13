@@ -1,0 +1,22 @@
+name: validate
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Lint entries (offline)
+        run: node scripts/skills.mjs check
+      - name: Verify each listed repo exposes a matching plugin.json
+        run: node scripts/skills.mjs check --remote
+      - name: Claude Code schema validation
+        run: |
+          npm install -g @anthropic-ai/claude-code
+          claude plugin validate . --strict

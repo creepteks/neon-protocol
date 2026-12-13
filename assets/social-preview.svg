@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="640" viewBox="0 0 1280 640" role="img" aria-label="NEON//PROTOCOL: a Claude Code plugin marketplace. One catalog, every skill in its own repo.">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0B0B10"/>
+      <stop offset="1" stop-color="#0E0E16"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.86" cy="0.12" r="0.75">
+      <stop offset="0" stop-color="#00E5FF" stop-opacity="0.10"/>
+      <stop offset="1" stop-color="#00E5FF" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <rect width="1280" height="640" fill="url(#bg)"/>
+  <rect width="1280" height="640" fill="url(#glow)"/>
+
+  <g stroke="#00E5FF" stroke-width="1" opacity="0.10">
+    <line x1="640" y1="470" x2="-1360" y2="640"/>
+    <line x1="640" y1="470" x2="-960" y2="640"/>
+    <line x1="640" y1="470" x2="-560" y2="640"/>
+    <line x1="640" y1="470" x2="-160" y2="640"/>
+    <line x1="640" y1="470" x2="240" y2="640"/>
+    <line x1="640" y1="470" x2="640" y2="640"/>
+    <line x1="640" y1="470" x2="1040" y2="640"/>
+    <line x1="640" y1="470" x2="1440" y2="640"/>
+    <line x1="640" y1="470" x2="1840" y2="640"/>
+    <line x1="640" y1="470" x2="2240" y2="640"/>
+    <line x1="640" y1="470" x2="2640" y2="640"/>
+    <line x1="0" y1="474" x2="1280" y2="474"/>
+    <line x1="0" y1="483" x2="1280" y2="483"/>
+    <line x1="0" y1="500" x2="1280" y2="500"/>
+    <line x1="0" y1="527" x2="1280" y2="527"/>
+    <line x1="0" y1="566" x2="1280" y2="566"/>
+    <line x1="0" y1="608" x2="1280" y2="608"/>
+  </g>
+  <line x1="0" y1="470" x2="1280" y2="470" stroke="#00E5FF" stroke-width="1" opacity="0.22"/>
+
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">
+    <text x="80" y="74" font-size="12" letter-spacing="3" fill="#9A9AA8">CLAUDE CODE PLUGIN MARKETPLACE</text>
+
+    <text x="1140" y="110" font-size="12" fill="#9A9AA8" text-anchor="middle">claude code</text>
+    <rect x="1080" y="96" width="120" height="28" rx="14" fill="none" stroke="#2A2A3A" stroke-width="1"/>
+
+    <text x="80" y="128" font-size="40" font-weight="700" fill="#E8E8EE">NEON<tspan fill="#FF2E6D">//</tspan>PROTOCOL</text>
+    <rect x="80" y="140" width="336" height="2" fill="#00E5FF" opacity="0.55"/>
+    <text x="80" y="176" font-size="20" fill="#9A9AA8">One catalog. Every skill in its own repo.</text>
+
+    <rect x="80" y="240" width="1120" height="46" rx="12" fill="#16161F"/>
+    <rect x="80" y="274" width="1120" height="12" fill="#16161F"/>
+    <rect x="80" y="240" width="1120" height="350" rx="12" fill="none" stroke="#2A2A3A"/>
+    <circle cx="106" cy="263" r="5" fill="#FF2E6D" opacity="0.9"/>
+    <circle cx="126" cy="263" r="5" fill="#FFB020" opacity="0.9"/>
+    <circle cx="146" cy="263" r="5" fill="#00E5FF" opacity="0.9"/>
+    <text x="176" y="268" font-size="12" fill="#9A9AA8">neonprotocol - marketplace</text>
+
+    <text x="104" y="318" font-size="17" fill="#E8E8EE"><tspan fill="#00E5FF">&gt;</tspan><tspan dx="10">/plugin marketplace add creepteks/neon-protocol</tspan></text>
+    <text x="104" y="348" font-size="17"><tspan fill="#00E5FF">[ok]</tspan><tspan dx="10" fill="#9A9AA8">marketplace</tspan><tspan dx="20" fill="#E8E8EE">neonprotocol</tspan></text>
+    <text x="104" y="378" font-size="17"><tspan fill="#00E5FF">[ok]</tspan><tspan dx="10" fill="#9A9AA8">sources</tspan><tspan dx="20" fill="#9A9AA8">external repos only</tspan></text>
+    <text x="104" y="428" font-size="17" fill="#E8E8EE"><tspan fill="#00E5FF">&gt;</tspan><tspan dx="10">/plugin install &lt;plugin&gt;@neonprotocol</tspan></text>
+    <text x="104" y="458" font-size="17"><tspan fill="#00E5FF">[ok]</tspan><tspan dx="10" fill="#9A9AA8">plugin</tspan><tspan dx="20" fill="#E8E8EE">installed from its own repo</tspan></text>
+    <text x="104" y="528" font-size="17" fill="#E8E8EE"><tspan fill="#00E5FF">&gt;</tspan></text>
+    <rect x="124" y="514" width="10" height="18" fill="#00E5FF" opacity="0.85"/>
+  </g>
+</svg>

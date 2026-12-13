@@ -1,0 +1,34 @@
+# Keeps pinned entries current. Entries WITHOUT "sha" track their repo's default branch and need no sync.
+# Triggers: weekly, manually, or from a skill repo via repository_dispatch (event type: skill-updated).
+name: sync
+on:
+  schedule:
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+  repository_dispatch:
+    types: [skill-updated]
+permissions:
+  contents: write
+  pull-requests: write
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Move pinned shas to current heads
+        run: node scripts/skills.mjs pin
+      - name: Open a PR if anything changed
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if git diff --quiet; then echo "nothing to sync"; exit 0; fi
+          branch="sync/skills-$(date +%Y%m%d%H%M%S)"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$branch"
+          git commit -am "Sync pinned skill shas"
+          git push origin "$branch"
+          gh pr create --title "Sync pinned skill shas" --body "Automated: moved pinned shas to the current head of each skill repo." --base main
