@@ -2,13 +2,16 @@
 // Maintenance helper for .claude-plugin/marketplace.json. Node 18+, no dependencies.
 //   node scripts/skills.mjs check            offline lint of every entry
 //   node scripts/skills.mjs check --remote   also verify each repo's plugin.json exists and its name matches the entry
-//   node scripts/skills.mjs pin              for entries that already carry "sha", move it to the current head of "ref" (or default branch)
-// Exit code 1 on any error. `pin` rewrites marketplace.json only when something changed.
+//   node scripts/skills.mjs pin              move each entry's "ref" to the newest stable semver tag of its repo
+// Every entry is pinned by "ref" set to a release tag (vX.Y.Z or X.Y.Z); branches, bare sha pins and
+// unpinned entries are rejected. Exit code 1 on any error. `pin` rewrites marketplace.json only when something changed.
 import { readFileSync, writeFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 
 const FILE = new URL("../.claude-plugin/marketplace.json", import.meta.url);
 const NAME_RE = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
+// Stable release tag: optional "v", then MAJOR.MINOR.PATCH. Prereleases (-rc.1) and build metadata are not pins.
+const TAG_RE = /^v?(\d+)\.(\d+)\.(\d+)$/;
 const cmd = process.argv[2] ?? "check";
 const remote = process.argv.includes("--remote");
 const mp = JSON.parse(readFileSync(FILE, "utf8"));
@@ -18,11 +21,21 @@ const err = (m) => errors.push(m);
 const repoUrl = (s) =>
   s.source === "github" ? `https://github.com/${s.repo}.git` : s.url;
 
-function headSha(s) {
-  const out = execFileSync("git", ["ls-remote", repoUrl(s), s.ref ?? "HEAD"], { encoding: "utf8" });
-  const line = out.split("\n").find(Boolean);
-  if (!line) throw new Error(`ref ${s.ref ?? "HEAD"} not found`);
-  return line.split("\t")[0];
+// Numeric semver order of two release tags (v0.10.0 > v0.9.0); the "v" prefix is ignored.
+function cmpTag(a, b) {
+  const [x, y] = [a, b].map((t) => t.match(TAG_RE).slice(1).map(Number));
+  return x[0] - y[0] || x[1] - y[1] || x[2] - y[2];
+}
+
+// Newest stable release tag of the entry's repo. --refs drops the peeled "^{}" lines of annotated tags.
+function latestTag(s) {
+  const out = execFileSync("git", ["ls-remote", "--tags", "--refs", repoUrl(s)], { encoding: "utf8" });
+  const tags = out
+    .split("\n")
+    .map((l) => l.split("\t")[1]?.replace(/^refs\/tags\//, ""))
+    .filter((t) => t && TAG_RE.test(t));
+  if (!tags.length) throw new Error("no vX.Y.Z release tag found in repo");
+  return tags.reduce((best, t) => (cmpTag(t, best) > 0 ? t : best));
 }
 
 // owner/repo for a GitHub-hosted source, or null for other hosts.
@@ -65,7 +78,10 @@ for (const p of mp.plugins ?? []) {
   if (!s.url) err(`${id}: source.url required`);
   else if (!/^https:\/\//.test(s.url)) err(`${id}: source.url must be an https:// URL (SSH URLs fail for users without keys)`);
   if (s.source === "git-subdir" && !s.path) err(`${id}: source.path required`);
-  if (s.sha && !/^[0-9a-f]{40}$/.test(s.sha)) err(`${id}: sha must be a full 40-char lowercase commit sha`);
+  // A release tag in "ref" is the only way to pin and list a skill; `pin` (sync.yml) moves it to newer tags.
+  if (!s.ref) err(`${id}: source.ref required; pin the entry to a release tag such as "v1.2.3"`);
+  else if (!TAG_RE.test(s.ref)) err(`${id}: source.ref "${s.ref}" must be a release tag (vX.Y.Z), not a branch, sha or prerelease`);
+  if (s.sha) err(`${id}: drop source.sha; entries are pinned by release tag in "ref" only`);
   if (p.version) console.warn(`warn ${id}: entry sets "version"; set it in the plugin's own plugin.json only`);
 }
 
@@ -86,12 +102,13 @@ if (cmd === "check" && remote) {
 if (cmd === "pin" && errors.length === 0) {
   let changed = false;
   for (const p of mp.plugins) {
-    if (!p.source.sha) continue;
     try {
-      const sha = headSha(p.source);
-      if (sha !== p.source.sha) {
-        console.log(`${p.name}: ${p.source.sha.slice(0, 7)} -> ${sha.slice(0, 7)}`);
-        p.source.sha = sha;
+      const tag = latestTag(p.source);
+      const order = cmpTag(tag, p.source.ref);
+      if (order < 0) err(`${p.name}: ref ${p.source.ref} is newer than the repo's latest tag ${tag} (tag deleted?)`);
+      if (order > 0) {
+        console.log(`${p.name}: ${p.source.ref} -> ${tag}`);
+        p.source.ref = tag;
         changed = true;
       }
     } catch (e) {
