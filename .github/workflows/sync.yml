@@ -1,4 +1,5 @@
-# Keeps pinned entries current. Entries WITHOUT "sha" track their repo's default branch and need no sync.
+# Moves every entry's "ref" to the newest stable release tag (vX.Y.Z) of its repo and opens a PR.
+# Every entry is pinned by tag (enforced by `skills.mjs check`), so every entry is synced.
 # Triggers: weekly, manually, or from a skill repo via repository_dispatch (event type: skill-updated).
 name: sync
 on:
@@ -14,12 +15,15 @@ jobs:
   sync:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
-      - name: Move pinned shas to current heads
+      - name: Move pinned tags to the newest release tag
         run: node scripts/skills.mjs pin
+      # PRs opened with GITHUB_TOKEN do not trigger validate.yml, so verify the new tags here.
+      - name: Verify each new tag exposes a matching plugin.json
+        run: node scripts/skills.mjs check --remote
       - name: Open a PR if anything changed
         env:
           GH_TOKEN: ${{ github.token }}
@@ -29,6 +33,6 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout -b "$branch"
-          git commit -am "Sync pinned skill shas"
+          git commit -am "Sync pinned skill tags"
           git push origin "$branch"
-          gh pr create --title "Sync pinned skill shas" --body "Automated: moved pinned shas to the current head of each skill repo." --base main
+          gh pr create --title "Sync pinned skill tags" --body "Automated: moved each skill's ref to the newest release tag of its repo." --base main
